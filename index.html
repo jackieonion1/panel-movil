@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- El panel en el móvil. La página va vacía: ni el proyecto ni su repo están aquí; se escriben la primera vez y se quedan en ese navegador.
+     No carga nada de fuera: esta política solo deja hablar con la API de GitHub y ver los adjuntos que ella firma. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' https://private-user-images.githubusercontent.com; media-src https://private-user-images.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types sw">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1f2123" media="(prefers-color-scheme:dark)">
+<title>Panel</title><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="panel.css">
+</head><body><header id="arriba"></header><main id="hoja"><noscript>Hace falta JavaScript.</noscript></main><nav id="abajo" hidden></nav>
+<script type="module" src="panel.js"></script></body></html>
