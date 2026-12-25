@@ -1,0 +1,26 @@
+/* El aspecto de los dos paneles: el del ordenador lo mete en su página (panel.py, aspecto) y el del móvil lo carga antes que panel.css.
+   Lo que se cambie aquí cambia en los dos. Las medidas van en `em`: cada uno pone su tamaño de letra.
+   La hoja iluminada es lo suyo: lo único claro (o lo más claro, en oscuro) es lo que está abierto. Lo demás va directo sobre la mesa, sin caja.
+   El color solo dice «esto es tuyo» o «esto es nuevo». El resto del color lo ponen las capturas del proyecto. */
+:root{color-scheme:light dark;--mesa:light-dark(#e9ebec,#131516);--hoja:light-dark(#fdfdfc,#1f2123);--campo:light-dark(#fff,#17181a);--tinta:light-dark(#1d2022,#e6e9ea);--media:light-dark(#4b5256,#bcc3c6);--gris:light-dark(#5c6468,#9aa3a7);--raya:light-dark(#d9dddf,#343a3c);--plano:light-dark(#dfe3e4,#272b2d);--suave:light-dark(#f1f3f3,#292c2f);--acento:light-dark(#1f62c9,#86b4ff);--sobre:light-dark(#fff,#0f1c33);--mal:light-dark(#a8391f,#f09a80);
+  --sombra:0 0 0 .5px light-dark(rgba(20,30,35,.14),rgba(255,255,255,.09)),0 1px 2px light-dark(rgba(20,30,35,.06),transparent),0 10px 30px -12px light-dark(rgba(20,30,35,.18),transparent),0 14px 34px -14px light-dark(transparent,rgba(0,0,0,.7));
+  --tuyo:color-mix(in srgb,var(--acento) 11%,var(--hoja));--titulo:1.65em;--apartado:1.36em;--ya:cubic-bezier(.2,.8,.2,1)}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=oscuro]{color-scheme:dark}/* si no se dice, el del equipo */
+*,::before,::after{box-sizing:border-box}[hidden]{display:none!important}
+h1,h2,h3,p,ul,ol,article,blockquote,figure{margin:0;padding:0}ul,ol{list-style:none}button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}time,.num{font-variant-numeric:tabular-nums}
+@keyframes sale{from{opacity:0;transform:translateY(5px)}}@keyframes asoma{from{opacity:0}}@keyframes late{to{opacity:.45}}
+/* Cuántas hay nuevas */
+.nuevo{flex:none;min-width:22px;padding:0 6px;border-radius:11px;text-align:center;font-style:normal;font-weight:650;line-height:22px;background:var(--acento);color:var(--sobre)}
+/* Lo que le espera, y lo que está parado por él: lo único con color */
+.te-espera{border-radius:14px;background:var(--tuyo);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acento) 45%,transparent)}.frenado{padding:12px 14px;border-radius:12px;background:var(--tuyo)}.sin-espera{display:flex;align-items:center;gap:8px;color:var(--gris)}
+.opciones [aria-checked=true]{background:var(--tuyo);box-shadow:inset 0 0 0 1.5px var(--acento)}
+/* Por dónde va: de una release, y de una cosa */
+.avance{display:flex;height:5px;margin:6px 0;border-radius:3px;background:light-dark(#d3d8da,var(--plano));overflow:hidden;gap:1.5px}.avance i{background:var(--gris);transition:width .6s var(--ya)}.avance i+i{background:var(--acento)}
+.cuanto{display:flex;align-items:baseline;gap:9px}.cuanto b{color:var(--tinta);font-size:2.5em;font-weight:700;letter-spacing:-.03em;line-height:1}.cuanto span{color:var(--gris)}
+.pasos{display:flex;gap:3px;flex:none}.pasos i{width:15px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--gris) 28%,transparent)}.pasos .si{background:var(--media)}.pasos .en-ello{background:repeating-linear-gradient(90deg,var(--media) 0 3px,transparent 3px 6px)}
+/* Elegir entre dos o tres */
+.ritmo,.segmentos{display:flex;gap:1px;padding:2px;border-radius:9px;background:var(--plano)}:is(.ritmo,.segmentos) :is([aria-pressed=true],[aria-checked=true]){background:var(--hoja);color:var(--tinta);font-weight:500;box-shadow:0 0 0 .5px rgba(20,30,35,.15),0 1px 2px rgba(20,30,35,.1)}
+.lineas li{display:flex;gap:12px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--raya);line-height:1.4}.lineas time,.lineas small{color:var(--gris);font-size:.92em;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}

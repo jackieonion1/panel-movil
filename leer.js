@@ -222,3 +222,67 @@ export function pregunta(issue, abierta, siempre = DE_SIEMPRE) {
   partes[0]?.medios.push(...sueltos.map((a) => ({ ...a, pie: '', antes: false })));
   return { n: issue.number, clave: clave?.[1] || '#' + issue.number, titulo: f.titulo || clave?.[2] || issue.title, ficha: id, mira: et.includes('tipo:opinar'), partes };
 }
+
+// --- Cómo va, el ritmo, lo que manda y la galería: lo mismo que entiende y escribe telefono.py en el ordenador ---
+
+export const MODOS = { seguir: 'Seguir', acabar: 'Acabar lo que hay', pausa: 'Pausa' }, QUE = { idea: 'Una idea', fallo: 'Un fallo' };
+
+/** Lo que el ordenador ha dejado escrito, sin que se vea, en el texto de una de sus dos tareas; null si no hay nada que se entienda. */
+function escondido(cuerpo, nombre) {
+  try { const d = JSON.parse(new RegExp(`^<!-- panel-${nombre} (\\{.*\\}) -->\\s*$`, 'm').exec((cuerpo || '').replaceAll('\r', ''))[1]); return d && typeof d === 'object' ? d : null; } catch { return null; }
+}
+const letras = (x) => (typeof x === 'string' ? x : ''), numero = (x) => (Number.isFinite(x) ? x : 0), lista = (x) => (Array.isArray(x) ? x.filter(Boolean) : []);
+
+/** Cómo va todo. Las horas, en milisegundos. */
+export function leeEstado(cuerpo) {
+  const d = escondido(cuerpo, 'movil'); if (!d) return null;
+  const r = d.ritmo || {}, mil = (x) => numero(x) * 1000;
+  return { hora: mil(d.hora), ritmo: { modo: r.modo in MODOS ? r.modo : 'seguir', desde: mil(r.desde), linea: letras(r.linea), visto: r.visto === true, ultimo: letras(r.ultimo) },
+    marcha: lista(d.marcha).map((a) => ({ titulo: letras(a.titulo), para: letras(a.para), como: letras(a.como), desde: mil(a.desde), ver: a.ver === true })), marchan: numero(d.marchan),
+    hechas: lista(d.hechas).map((t) => ({ titulo: letras(t.titulo), cuando: mil(t.cuando) })), luego: lista(d.luego).map(letras), luegos: numero(d.luegos), frenadas: numero(d.frenadas),
+    release: d.release ? { titulo: letras(d.release.titulo), hechas: numero(d.release.hechas), total: numero(d.release.total) } : null,
+    decididas: lista(d.decididas).map((t) => ({ n: numero(t.n), titulo: letras(t.titulo), cuando: mil(t.cuando), respuesta: letras(t.respuesta), queda: letras(t.queda) })),
+    mandado: new Map(Object.entries(d.mandado || {}).map(([k, v]) => [k, { atendida: mil(v?.atendida), queda: letras(v?.queda) }])) };
+}
+
+const enPunto = (f) => new Date(f).toISOString().slice(0, 19) + 'Z', pie = (f, que) => `<sub>${fechaCorta(f)} · ${que} desde el móvil</sub>\n`;
+/** `r`: {id, modo, fecha}. Lleva cuándo lo pulsó: si tarda en salir y mientras se cambia en otro sitio, vale lo último que pulsó. */
+export const comentarioRitmo = (r) => `<!-- ritmo-del-panel id=${r.id} modo=${r.modo} pulsado=${enPunto(r.fecha)} desde=movil -->\n### El ritmo: ${MODOS[r.modo]}\n\n${pie(r.fecha, 'cambiado')}`;
+/** `r`: {id, que, texto, fecha}; `fotos`: en cuántos trozos ha ido la foto. */
+export const comentarioIdea = (r, fotos) => `<!-- idea-del-panel id=${r.id} que=${r.que} fotos=${fotos} desde=movil -->\n### ${QUE[r.que]}\n\n${r.texto ? r.texto.split('\n').map((l) => ('> ' + l).trimEnd()).join('\n') + '\n\n' : ''}${pie(r.fecha, 'mandado')}`;
+export const comentarioTrozo = (id, k, de, datos) => `<!-- foto-del-panel idea=${id} trozo=${k}/${de}\n${datos}\n-->\n<sub>Un trozo de una foto. El ordenador la junta.</sub>\n`;
+/** Un trozo de foto que el ordenador aún no ha recogido pesa, y aquí no hace falta: se queda en su primera línea. */
+export const sinTrozo = (c) => (c.body.startsWith('<!-- foto-del-panel ') ? { ...c, body: c.body.split('\n')[0], bodyHTML: '' } : c);
+
+/** El último ritmo que pulsó en el móvil, {id, modo, fecha}, o null. Con dos a la vez, el primero, como el ordenador. */
+export function ultimoRitmo(comentarios) {
+  let u = null;
+  for (const c of comentarios) {
+    const m = /^<!-- ritmo-del-panel id=([a-z0-9]{10}) modo=(seguir|acabar|pausa) pulsado=(\S+) desde=movil -->/.exec(c.body); if (!m) continue;
+    const cuando = m[3] < c.createdAt ? m[3] : c.createdAt; if (!u || cuando > u.cuando) u = { id: m[1], modo: m[2], cuando };
+  }
+  return u && { id: u.id, modo: u.modo, fecha: Date.parse(u.cuando) };
+}
+
+/** Lo que ha mandado, lo último primero: [{id, que, texto, fecha, foto}]. `foto`: el adjunto, si el ordenador ya la ha juntado. */
+export function mandadas(comentarios) {
+  const salida = new Map(), fotos = new Map();
+  for (const c of comentarios) {
+    const f = /^<!-- foto-de-idea idea=([a-z0-9]{10}) -->/.exec(c.body), m = /^<!-- idea-del-panel id=([a-z0-9]{10}) que=(idea|fallo) fotos=(\d) desde=movil -->/.exec(c.body);
+    if (f) fotos.set(f[1], adjuntosDe(c)[0]);
+    if (m && !salida.has(m[1])) salida.set(m[1], { id: m[1], que: m[2], conFoto: m[3] !== '0', fecha: Date.parse(c.createdAt), texto: c.body.replaceAll('\r', '').split('\n').filter((l) => l.startsWith('>')).map((l) => l.replace(/^> ?/, '')).join('\n') });
+  }
+  return [...salida.values()].map((x) => ({ ...x, foto: fotos.get(x.id) || null })).reverse();
+}
+
+export const quePiezas = (cuerpo) => lista(escondido(cuerpo, 'galeria-movil')?.piezas).map((p) => numero(p.c));
+/** La galería: {temas, piezas: [{id, pie, temas, clase, cuando, favorita, mini, entera}]}, o null. `mini` y `entera`, como los da adjuntosDe(). */
+export function leeGaleria(cuerpo, comentarios) {
+  const d = escondido(cuerpo, 'galeria-movil'); if (!d) return null;
+  const por = new Map(comentarios.map((c) => [c.databaseId, c]));
+  return { temas: lista(d.temas).map(letras), piezas: lista(d.piezas).map((p) => {
+    const suyos = por.has(p.c) ? adjuntosDe(por.get(p.c)) : [], entera = suyos.find((a) => a.ruta === 'entera') || null;
+    return { id: letras(p.id), pie: letras(p.pie), temas: lista(p.temas).map(letras), clase: p.clase === 'video' ? 'video' : 'imagen', cuando: numero(p.cuando) * 1000, favorita: p.favorita === true,
+      entera, mini: suyos.find((a) => a.ruta === 'mini') || (entera?.clase === 'imagen' ? entera : null) };
+  }) };
+}
