@@ -274,7 +274,7 @@ function loQueQueda(est, primera) {
 const DE_FIRMA = 'https://private-user-images.githubusercontent.com/';
 function firmada(id) { for (const cs of [...[...(datos?.tuyas || []), datos?.buzon, datos?.movil, ...pasadas.values()].map((i) => i?.comments?.nodes), galeria?.comentarios]) for (const c of cs || []) { const a = c.body.includes(id) && adjuntosDe(c).find((x) => x.id === id); if (a?.src) return a.src; } return ''; }
 function imagen(m, pequena, alFallar, otraVez = releeDatos) {
-  const e = m.clase === 'video' ? crea('video', { controls: !pequena, preload: 'metadata', playsInline: true, muted: true }) : crea('img', { alt: pequena ? '' : m.pie || 'Imagen de la pregunta' }); let otra = false;
+  const e = m.clase === 'video' ? crea('video', { controls: !pequena, preload: 'metadata', playsInline: true, muted: pequena }) : crea('img', { alt: pequena ? '' : m.pie || 'Imagen de la pregunta' }); let otra = false;
   const pon = (src) => { if (src.startsWith(DE_FIRMA)) e.src = src; };
   e.onerror = async () => {
     const iba = e.src, sitio = e.currentTime || 0;
